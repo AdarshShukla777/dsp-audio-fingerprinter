@@ -1,0 +1,72 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSP Audio Fingerprinting - Audio Fingerprint Recognition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=3">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Hero Section -->
+        <header class="hero">
+            <div class="logo">DSP Audio Fingerprinting</div>
+            <p class="tagline">Tap to identify music instantly using advanced audio fingerprinting algorithms.</p>
+        </header>
+
+        <!-- Main Recognition Area -->
+        <section class="recognize-section">
+            <div class="recognize-container">
+                <button id="recordBtn" class="record-btn">
+                    <div class="mic-icon">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                            <line x1="12" y1="19" x2="12" y2="23"></line>
+                            <line x1="8" y1="23" x2="16" y2="23"></line>
+                        </svg>
+                    </div>
+                </button>
+                <div class="upload-alternative">
+                    <label for="audioUpload" class="upload-btn">Or upload a file</label>
+                    <input type="file" id="audioUpload" accept="audio/*" style="display: none;">
+                </div>
+                <div id="statusText" class="status-text">Ready to recognize</div>
+                <div id="resultCard" class="result-card hidden">
+                    <h3 id="resultTitle">Song Title</h3>
+                    <p id="resultArtist">Artist Name</p>
+                    <div class="confidence-bar">
+                        <div id="confidenceFill" class="confidence-fill"></div>
+                    </div>
+                    <p id="resultConfidence" class="confidence-text">98% match</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Database Overview -->
+        <section class="database-section">
+            <div class="db-header">
+                <h2>Song Library</h2>
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search songs...">
+                </div>
+            </div>
+            
+            <div id="songGrid" class="song-grid">
+                <!-- Song cards will be injected here -->
+            </div>
+
+            <div class="pagination">
+                <button id="prevPage" class="page-btn" disabled>&laquo; Prev</button>
+                <span id="pageInfo" class="page-info">Page 1 of 1</span>
+                <button id="nextPage" class="page-btn" disabled>Next &raquo;</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Script imports -->
+    <script src="{% static 'js/index.js' %}?v=5"></script>
+</body>
+</html>

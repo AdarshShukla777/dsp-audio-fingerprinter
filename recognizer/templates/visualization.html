@@ -1,0 +1,97 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSP Audio Fingerprinting - Analysis</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=3">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <nav class="nav-bar">
+            <div class="logo" style="font-size: 1.5rem; margin: 0;">SoundScan</div>
+            <a href="{% url 'index' %}" class="nav-link">&larr; Back to Library</a>
+        </nav>
+
+        <header class="hero" style="margin-bottom: 2rem;">
+            <h1 id="pageTitle">Audio Analysis</h1>
+            <p class="tagline" id="pageSubtitle">Upload an audio file to view its spectrogram and constellation map.</p>
+        </header>
+
+
+
+        <!-- Metadata / Stats Panel -->
+        <div id="statsPanel" class="stats-panel" style="display: none; margin-bottom: 2rem;">
+            <div class="flex-row">
+                <div class="flex-1">
+                    <h3 style="margin-bottom: 1rem; color: var(--primary);">Song Metadata</h3>
+                    <div class="stat-row"><span class="stat-label">Title</span><span class="stat-value" id="statTitle">-</span></div>
+                    <div class="stat-row"><span class="stat-label">Artist</span><span class="stat-value" id="statArtist">-</span></div>
+                    <div class="stat-row"><span class="stat-label">Album</span><span class="stat-value" id="statAlbum">-</span></div>
+                    <div class="stat-row"><span class="stat-label">Duration</span><span class="stat-value" id="statDuration">-</span></div>
+                </div>
+                <div class="flex-1">
+                    <h3 style="margin-bottom: 1rem; color: var(--primary);">Acoustic Features</h3>
+                    <div class="stat-row"><span class="stat-label">Tempo (BPM)</span><span class="stat-value" id="statTempo">-</span></div>
+                    <div class="stat-row"><span class="stat-label">Spectral Centroid</span><span class="stat-value" id="statCentroid">-</span></div>
+                    <div class="stat-row"><span class="stat-label">Sample Rate</span><span class="stat-value" id="statSampleRate">-</span></div>
+                    <div class="stat-row"><span class="stat-label">Fingerprints</span><span class="stat-value" id="statFingerprints">-</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Density Timeline (For DB Songs) -->
+        <div id="densityWrapper" class="plot-wrapper" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2>Fingerprint Density Timeline</h2>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+                Note: True mel-spectrograms are not available for database songs as raw audio is not stored. 
+                This chart shows the distribution of generated fingerprints over time.
+            </p>
+            <div id="densityPlot" style="height: 400px; width: 100%;"></div>
+        </div>
+
+        <!-- Spectrogram (For Uploads) -->
+        <div id="spectrogramWrapper" class="plot-wrapper" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2>Mel Spectrogram</h2>
+                <div>
+                    <button id="toggleLogBtn" class="page-btn">Toggle Log Scale</button>
+                </div>
+            </div>
+            <div id="spectrogramPlot" style="height: 500px; width: 100%;"></div>
+        </div>
+
+        <!-- Constellation Map (For Uploads) -->
+        <div id="constellationWrapper" class="plot-wrapper" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2>Constellation Map</h2>
+                <div>
+                    <button id="toggleConnectionsBtn" class="page-btn">Toggle Connections</button>
+                </div>
+            </div>
+            <div id="constellationPlot" style="height: 500px; width: 100%;"></div>
+        </div>
+
+        <!-- Control Panel for Upload (Always at bottom) -->
+        <div id="uploadControls" class="plot-wrapper" style="text-align: center; margin-top: 2rem;">
+            <p style="margin-bottom: 1rem; color: var(--text-muted);">Want to analyze your own audio or compare with this song?</p>
+            <label for="analyzeUpload" class="page-btn" style="display: inline-block; cursor: pointer; background: var(--primary);">
+                Select Audio File for Analysis
+            </label>
+            <input type="file" id="analyzeUpload" accept="audio/*" style="display: none;">
+            <div id="loadingIndicator" style="display: none; margin-top: 1rem; color: var(--text-muted);">
+                Analyzing audio... please wait.
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Script imports -->
+    <script src="{% static 'js/visualization.js' %}?v=4"></script>
+</body>
+</html>

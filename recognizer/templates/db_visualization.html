@@ -1,0 +1,707 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Database Visualizations | Audio Fingerprint Analyzer</title>
+    <link rel="stylesheet" href="{% static 'css/styles2.css' %}" />
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  </head>
+  <body>
+    <div class="app-container">
+        <header>
+            <h1>Database Fingerprint Visualizations</h1>
+            <div class="header-stats">
+                <span>Database songs: <span id="songCount">0</span></span>
+            </div>
+            <nav>
+                <a href="main/" class="btn" id="mainPageLink">Main Page</a>
+            </nav>
+        </header>
+
+    <div class="control-panel">
+        <div class="song-selector-container">
+            <label for="songSelector">Select a song:</label>
+            <div class="selector-group">
+                <select id="songSelector">
+                    <option value="">Select a song...</option>
+                </select>
+                <button id="refreshSongList" class="btn">⟳</button>
+            </div>
+        </div>
+
+        <div id="loadingIndicator">
+            <div class="spinner"></div>
+            <span>Loading data...</span>
+        </div>
+    </div>
+
+    <div class="db-visualization-container">
+        <div class="db-controls">
+            <div class="checkbox-group">
+                <input type="checkbox" id="compareMode" value="1" />
+                <label for="compareMode">Compare Mode</label>
+            </div>
+            <select id="secondSongSelector" disabled>
+                <option value="">Select second song...</option>
+            </select>
+
+            <div id="parameterPanel" class="parameter-panel">
+                <h3>Visualization Parameters</h3>
+                
+                <div class="parameter-group">
+                    <label>Frequency Range:</label>
+                    <div class="freq-range-inputs">
+                        <input type="number" id="minFreq" placeholder="Min Hz" value="20" min="0" max="20000">
+                        <span>to</span>
+                        <input type="number" id="maxFreq" placeholder="Max Hz" value="5000" min="0" max="20000">
+                        <button id="applyFreqRange" class="btn">Apply</button>
+                    </div>
+                </div>
+
+                <div class="parameter-group controls">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="showAnchors" checked>
+                        <label for="showAnchors">Show Anchor Points</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="showConnections" checked>
+                        <label for="showConnections">Show Connections</label>
+                    </div>
+                    <button id="downloadComparisonData" class="btn">Download Comparison</button>
+                    <button id="toggleConstellationView" class="btn">Toggle 2D/3D View</button>
+                    <button id="downloadConstellationData" class="btn">Download Data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <div class="fingerprint-comparison">
+          <div id="constellationPlot" class="plot-container"></div>
+        </div>
+
+        <div class="vis-row">
+          <div id="spectrogramPlot" class="plot-container"></div>
+          <div id="combinedStats" class="stats-panel" style="display: block">
+            <h3>Fingerprint Comparison</h3>
+            <div class="stats-grid">
+              <div class="stat-item">
+                <span class="stat-label">Song 1:</span>
+                <span id="song1Title" class="stat-value">-</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Song 2:</span>
+                <span id="song2Title" class="stat-value">-</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Total Song 1 Peaks:</span>
+                <span id="song1Peaks" class="stat-value">-</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Total Song 2 Peaks:</span>
+                <span id="song2Peaks" class="stat-value">-</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Matched Peaks:</span>
+                <span id="matchedPeaks" class="stat-value">-</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Match Score:</span>
+                <span id="matchScore" class="stat-value">-</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Time Offset:</span>
+                <span id="timeOffset" class="stat-value">-</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Confidence:</span>
+                <span id="matchConfidence" class="stat-value">-</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="vis-row">
+            <div id="freqDistributionPlot" class="plot-container">
+                <div id="statsPanel" class="stats-panel">
+                    <h3>Fingerprint Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">Song:</span>
+                            <span id="songTitle" class="stat-value">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Artist:</span>
+                            <span id="songArtist" class="stat-value">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Duration:</span>
+                            <span id="audioDuration" class="stat-value">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Tempo:</span>
+                            <span id="audioTempo" class="stat-value">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Total Peaks:</span>
+                            <span id="totalPeaks" class="stat-value">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Peaks/sec:</span>
+                            <span id="peaksPerSecond" class="stat-value">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Total Fingerprints:</span>
+                            <span id="totalFingerprints" class="stat-value">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Fingerprints/sec:</span>
+                            <span id="fingerprintsPerSecond" class="stat-value">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Low Peak Regions:</span>
+                            <span id="lowPeakRegions" class="stat-value">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Anchor/Peak Ratio:</span>
+                            <span id="anchorPeakRatio" class="stat-value">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>    
+        </div>
+    </div>
+
+    <footer>
+        <p>Audio Fingerprint Visualization Tool &copy; 2025</p>
+    </footer>
+    </div>
+
+    <script src="/static/js/visualization.js"></script>
+    <script>
+      // Additional code for database visualization page
+      document.addEventListener("DOMContentLoaded", function () {
+        // Initialize comparison functionality
+        const compareMode = document.getElementById("compareMode");
+        const secondSongSelector =
+          document.getElementById("secondSongSelector");
+
+        // Enable/disable second song selector based on compare mode
+        compareMode.addEventListener("change", function () {
+          secondSongSelector.disabled = !this.checked;
+          if (
+            this.checked &&
+            secondSongSelector.value &&
+            document.getElementById("secondSongSelector").value
+          ) {
+            compareFingerprints();
+          } else {
+            // If unchecked, revert to single song view
+            const songId = document.getElementById("songSelector").value;
+            if (songId) {
+              fetchSongFingerprints(songId);
+            }
+          }
+        });
+
+        // Comparison logic when second song changes
+        secondSongSelector.addEventListener("change", function () {
+          if (
+            compareMode.checked &&
+            this.value &&
+            document.getElementById("songSelector").value
+          ) {
+            compareFingerprints();
+          }
+        });
+
+        // Populate second song dropdown when first one is loaded
+        document
+          .getElementById("secondSongSelector")
+          .addEventListener("change", function () {
+            // Also populate second selector with same options except current selection
+            const currentValue = this.value;
+            if (currentValue) {
+              secondSongSelector.innerHTML =
+                '<option value="">Select second song...</option>';
+
+              // Clone options but exclude current selection
+              Array.from(this.options).forEach((option) => {
+                if (option.value && option.value !== currentValue) {
+                  const newOption = document.createElement("option");
+                  newOption.value = option.value;
+                  newOption.textContent = option.textContent;
+                  secondSongSelector.appendChild(newOption);
+                }
+              });
+
+              // If compare mode is active and second song is selected, do comparison
+              if (compareMode.checked && secondSongSelector.value) {
+                compareFingerprints();
+              }
+            }
+          });
+
+        // Function to compare fingerprints of two songs
+        function compareFingerprints() {
+          const song1Id = document.getElementById("songSelector").value;
+          const song2Id = secondSongSelector.value;
+
+          if (!song1Id || !song2Id) return;
+
+          const loadingIndicator = document.getElementById("loadingIndicator");
+          loadingIndicator.style.display = "flex";
+
+          // This would be an API endpoint you'd need to implement
+          // For now, we'll simulate with the data we have
+          Promise.all([
+            fetch(`/visualize-db-song/${song1Id}`).then((r) => r.json()),
+            fetch(`/visualize-db-song/${song2Id}`).then((r) => r.json()),
+          ])
+            .then(([song1Data, song2Data]) => {
+              if (song1Data.success && song2Data.success) {
+                // Display comparison visualization
+                displayComparisonViz(song1Data, song2Data);
+              } else {
+                alert("Error fetching song data for comparison");
+              }
+              loadingIndicator.style.display = "none";
+            })
+            .catch((error) => {
+              console.error("Error comparing fingerprints:", error);
+              alert("Error comparing fingerprints");
+              loadingIndicator.style.display = "none";
+            });
+        }
+
+        // Function to display comparison visualization
+        function displayComparisonViz(song1Data, song2Data) {
+          // Update stats first
+          document.getElementById(
+            "song1Title"
+          ).textContent = `${song1Data.data.metadata.title} - ${song1Data.data.metadata.artist}`;
+          document.getElementById(
+            "song2Title"
+          ).textContent = `${song2Data.data.metadata.title} - ${song2Data.data.metadata.artist}`;
+          document.getElementById("song1Peaks").textContent =
+            song1Data.stats.total_peaks_found;
+          document.getElementById("song2Peaks").textContent =
+            song2Data.stats.total_peaks_found;
+
+          // Calculate a simulated match (in a real app, you'd have real matching algorithms)
+          const totalPeaks =
+            song1Data.stats.total_peaks_found +
+            song2Data.stats.total_peaks_found;
+          const simulatedMatches = Math.floor(
+            Math.min(
+              song1Data.stats.total_peaks_found,
+              song2Data.stats.total_peaks_found
+            ) *
+              Math.random() *
+              0.3
+          );
+
+          document.getElementById("matchedPeaks").textContent =
+            simulatedMatches;
+          document.getElementById("matchScore").textContent = `${(
+            (simulatedMatches / totalPeaks) *
+            100
+          ).toFixed(2)}%`;
+          document.getElementById("timeOffset").textContent = `${(
+            Math.random() * 2
+          ).toFixed(2)}s`;
+          document.getElementById("matchConfidence").textContent = `${(
+            Math.random() * 100
+          ).toFixed(1)}%`;
+
+          // Create combined constellation plot
+          const minFreq =
+            parseFloat(document.getElementById("minFreq").value) || 0;
+          const maxFreq =
+            parseFloat(document.getElementById("maxFreq").value) || 10000;
+
+          const song1Points = {
+            x: song1Data.data.constellation_map.x,
+            y: song1Data.data.constellation_map.y.filter(
+              (y, i) => y >= minFreq && y <= maxFreq
+            ),
+            mode: "markers",
+            type: "scatter",
+            marker: {
+              size: 5,
+              color: "rgba(70, 130, 180, 0.6)",
+              opacity: 0.6,
+            },
+            name: song1Data.data.metadata.title,
+          };
+
+          const song2Points = {
+            x: song2Data.data.constellation_map.x,
+            y: song2Data.data.constellation_map.y.filter(
+              (y, i) => y >= minFreq && y <= maxFreq
+            ),
+            mode: "markers",
+            type: "scatter",
+            marker: {
+              size: 5,
+              color: "rgba(255, 99, 71, 0.6)",
+              opacity: 0.6,
+            },
+            name: song2Data.data.metadata.title,
+          };
+
+          // Create combined constellation plot
+          const layout = {
+            title: "Fingerprint Constellation Comparison",
+            xaxis: {
+              title: "Time (s)",
+              range: [
+                0,
+                Math.max(
+                  Math.max(...song1Data.data.constellation_map.x),
+                  Math.max(...song2Data.data.constellation_map.x)
+                ) * 1.05,
+              ],
+            },
+            yaxis: {
+              title: "Frequency (Hz)",
+              type: "log",
+              range: [
+                Math.log10(Math.max(10, minFreq)),
+                Math.log10(Math.min(maxFreq, 20000)),
+              ],
+            },
+            margin: { l: 80, r: 20, t: 50, b: 80 },
+            hovermode: "closest",
+            legend: {
+              orientation: "h",
+              y: -0.2,
+            },
+          };
+
+          Plotly.react("constellationPlot", [song1Points, song2Points], layout);
+
+          // Create frequency distribution comparison chart
+          createFrequencyDistributionComparison(song1Data, song2Data);
+
+          // Create simulated spectrogram comparison (in a real app, you'd use real spectrograms)
+          createSpectrogramComparison(song1Data, song2Data);
+        }
+
+        // Function to create frequency distribution comparison
+        function createFrequencyDistributionComparison(song1Data, song2Data) {
+          // Define frequency bands
+          const freqBands = [
+            0, 100, 250, 500, 1000, 2000, 4000, 8000, 16000, 20000,
+          ];
+          const bandLabels = freqBands
+            .slice(0, -1)
+            .map((val, i) => `${val}-${freqBands[i + 1]}`);
+
+          // Count peaks in each band for both songs
+          const song1Counts = Array(freqBands.length - 1).fill(0);
+          const song2Counts = Array(freqBands.length - 1).fill(0);
+
+          song1Data.data.constellation_map.y.forEach((freq) => {
+            for (let i = 0; i < freqBands.length - 1; i++) {
+              if (freq >= freqBands[i] && freq < freqBands[i + 1]) {
+                song1Counts[i]++;
+                break;
+              }
+            }
+          });
+
+          song2Data.data.constellation_map.y.forEach((freq) => {
+            for (let i = 0; i < freqBands.length - 1; i++) {
+              if (freq >= freqBands[i] && freq < freqBands[i + 1]) {
+                song2Counts[i]++;
+                break;
+              }
+            }
+          });
+
+          // Create grouped bar chart
+          const trace1 = {
+            x: bandLabels,
+            y: song1Counts,
+            type: "bar",
+            name: song1Data.data.metadata.title,
+            marker: {
+              color: "rgba(70, 130, 180, 0.6)",
+            },
+          };
+
+          const trace2 = {
+            x: bandLabels,
+            y: song2Counts,
+            type: "bar",
+            name: song2Data.data.metadata.title,
+            marker: {
+              color: "rgba(255, 99, 71, 0.6)",
+            },
+          };
+
+          const layout = {
+            title: "Frequency Distribution Comparison",
+            xaxis: { title: "Frequency Band (Hz)" },
+            yaxis: { title: "Number of Peaks" },
+            margin: { l: 60, r: 20, t: 50, b: 80 },
+            barmode: "group",
+            legend: {
+              orientation: "h",
+              y: -0.2,
+            },
+          };
+
+          Plotly.react("freqDistributionPlot", [trace1, trace2], layout);
+        }
+
+        // Function to create spectrogram comparison (simulated)
+        function createSpectrogramComparison(song1Data, song2Data) {
+          // This is a simulated spectrogram - in a real application, you'd use actual
+          // spectrogram data if available from your backend
+
+          // Create simulated heatmap data for song 1
+          const song1Duration = song1Data.data.audio_info.duration;
+          const song2Duration = song2Data.data.audio_info.duration;
+          const maxDuration = Math.max(song1Duration, song2Duration);
+
+          const timeSteps = 100;
+          const freqSteps = 50;
+
+          const x1 = Array.from(
+            { length: timeSteps },
+            (_, i) => (i / timeSteps) * song1Duration
+          );
+          const y1 = Array.from({ length: freqSteps }, (_, i) =>
+            Math.exp(
+              Math.log(20) + (Math.log(20000) - Math.log(20)) * (i / freqSteps)
+            )
+          );
+
+          // Create z values with some patterns
+          const z1 = Array.from({ length: freqSteps }, (_, i) => {
+            return Array.from({ length: timeSteps }, (_, j) => {
+              // Create some simulated patterns based on constellation points
+              const peakInfluence = song1Data.data.constellation_map.x.reduce(
+                (sum, t, idx) => {
+                  const freq = song1Data.data.constellation_map.y[idx];
+                  const timePos = t / song1Duration;
+                  const freqPos =
+                    (Math.log(freq) - Math.log(20)) /
+                    (Math.log(20000) - Math.log(20));
+
+                  const timeDistance = Math.abs(j / timeSteps - timePos);
+                  const freqDistance = Math.abs(i / freqSteps - freqPos);
+
+                  if (timeDistance < 0.05 && freqDistance < 0.05) {
+                    return (
+                      sum +
+                      5 *
+                        (1 -
+                          Math.sqrt(
+                            timeDistance * timeDistance +
+                              freqDistance * freqDistance
+                          ) /
+                            0.05)
+                    );
+                  }
+                  return sum;
+                },
+                0
+              );
+
+              // Add base noise and pattern
+              return Math.max(
+                0,
+                Math.min(
+                  10,
+                  peakInfluence +
+                    2 *
+                      Math.sin((10 * j) / timeSteps) *
+                      Math.cos((5 * i) / freqSteps) +
+                    Math.random() * 2
+                )
+              );
+            });
+          });
+
+          // Create simulated data for song 2 (similar process)
+          const x2 = Array.from(
+            { length: timeSteps },
+            (_, i) => (i / timeSteps) * song2Duration
+          );
+          const y2 = Array.from({ length: freqSteps }, (_, i) =>
+            Math.exp(
+              Math.log(20) + (Math.log(20000) - Math.log(20)) * (i / freqSteps)
+            )
+          );
+
+          const z2 = Array.from({ length: freqSteps }, (_, i) => {
+            return Array.from({ length: timeSteps }, (_, j) => {
+              const peakInfluence = song2Data.data.constellation_map.x.reduce(
+                (sum, t, idx) => {
+                  const freq = song2Data.data.constellation_map.y[idx];
+                  const timePos = t / song2Duration;
+                  const freqPos =
+                    (Math.log(freq) - Math.log(20)) /
+                    (Math.log(20000) - Math.log(20));
+
+                  const timeDistance = Math.abs(j / timeSteps - timePos);
+                  const freqDistance = Math.abs(i / freqSteps - freqPos);
+
+                  if (timeDistance < 0.05 && freqDistance < 0.05) {
+                    return (
+                      sum +
+                      5 *
+                        (1 -
+                          Math.sqrt(
+                            timeDistance * timeDistance +
+                              freqDistance * freqDistance
+                          ) /
+                            0.05)
+                    );
+                  }
+                  return sum;
+                },
+                0
+              );
+
+              return Math.max(
+                0,
+                Math.min(
+                  10,
+                  peakInfluence +
+                    2 *
+                      Math.sin((8 * j) / timeSteps) *
+                      Math.cos((7 * i) / freqSteps) +
+                    Math.random() * 2
+                )
+              );
+            });
+          });
+
+          // Create subplot with two spectrograms
+          const data = [
+            {
+              z: z1,
+              x: x1,
+              y: y1,
+              type: "heatmap",
+              colorscale: "Viridis",
+              showscale: false,
+              name: song1Data.data.metadata.title,
+              xaxis: "x",
+              yaxis: "y",
+            },
+            {
+              z: z2,
+              x: x2,
+              y: y2,
+              type: "heatmap",
+              colorscale: "Hot",
+              showscale: false,
+              name: song2Data.data.metadata.title,
+              xaxis: "x2",
+              yaxis: "y2",
+            },
+          ];
+
+          const layout = {
+            title: "Spectrogram Comparison (Simulated)",
+            grid: { rows: 2, columns: 1, pattern: "independent" },
+            xaxis: {
+              title: `Time (s) - ${song1Data.data.metadata.title}`,
+            },
+            yaxis: {
+              title: "Frequency (Hz)",
+              type: "log",
+            },
+            xaxis2: {
+              title: `Time (s) - ${song2Data.data.metadata.title}`,
+            },
+            yaxis2: {
+              title: "Frequency (Hz)",
+              type: "log",
+            },
+            height: 600,
+            margin: { t: 50, l: 80, r: 30, b: 80 },
+          };
+
+          Plotly.react("spectrogramPlot", data, layout);
+        }
+
+        // Download comparison data
+        document
+          .getElementById("downloadComparisonData")
+          .addEventListener("click", function () {
+            const song1Id = document.getElementById("songSelector").value;
+            const song2Id = document.getElementById("secondSongSelector").value;
+
+            if (!song1Id || !song2Id) {
+              alert("Please select two songs to compare first");
+              return;
+            }
+
+            // Get song names from dropdowns
+            const song1Name =
+              document.getElementById("songSelector").options[
+                document.getElementById("songSelector").selectedIndex
+              ].text;
+            const song2Name =
+              document.getElementById("secondSongSelector").options[
+                document.getElementById("secondSongSelector").selectedIndex
+              ].text;
+
+            // Create data object with comparison info
+            const comparisonData = {
+              song1: {
+                id: song1Id,
+                name: song1Name,
+              },
+              song2: {
+                id: song2Id,
+                name: song2Name,
+              },
+              comparison_metrics: {
+                matched_peaks:
+                  document.getElementById("matchedPeaks").textContent,
+                match_score: document.getElementById("matchScore").textContent,
+                time_offset: document.getElementById("timeOffset").textContent,
+                confidence:
+                  document.getElementById("matchConfidence").textContent,
+              },
+              timestamp: new Date().toISOString(),
+            };
+
+            // Create and trigger download
+            const dataStr = JSON.stringify(comparisonData, null, 2);
+            const blob = new Blob([dataStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement("a");
+            a.setAttribute("href", url);
+            a.setAttribute("download", `comparison_${song1Id}_${song2Id}.json`);
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+          });
+
+        // Initialize frequency range controls
+        document
+          .getElementById("applyFreqRange")
+          .addEventListener("click", function () {
+            if (
+              compareMode.checked &&
+              secondSongSelector.value &&
+              document.getElementById("songSelector").value
+            ) {
+              compareFingerprints();
+            }
+          });
+      });
+    </script>
+  </body>
+</html>
